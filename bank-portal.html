@@ -1,0 +1,664 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Global Trust Bank - Secure Portal</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+
+        body {
+            background: linear-gradient(135deg, #0f2027, #203a43, #2c5364);
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            padding: 20px;
+        }
+
+        .bank-container {
+            width: 100%;
+            max-width: 1000px;
+            background: rgba(255, 255, 255, 0.05);
+            backdrop-filter: blur(20px);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            border-radius: 25px;
+            overflow: hidden;
+            box-shadow: 0 20px 50px rgba(0, 0, 0, 0.3);
+        }
+
+        .bank-header {
+            background: linear-gradient(135deg, #1a2a6c, #2b5876);
+            padding: 30px;
+            text-align: center;
+            border-bottom: 3px solid #00ff88;
+        }
+
+        .bank-header h1 {
+            color: white;
+            font-size: 2.5rem;
+            margin-bottom: 10px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 15px;
+        }
+
+        .bank-header p {
+            color: rgba(255, 255, 255, 0.8);
+            font-size: 1.1rem;
+        }
+
+        .bank-content {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            min-height: 500px;
+        }
+
+        .login-section {
+            padding: 40px;
+            background: rgba(255, 255, 255, 0.02);
+            border-right: 1px solid rgba(255, 255, 255, 0.1);
+        }
+
+        .login-form {
+            margin-top: 30px;
+        }
+
+        .form-group {
+            margin-bottom: 25px;
+        }
+
+        .form-group label {
+            display: block;
+            color: #00ff88;
+            margin-bottom: 8px;
+            font-weight: 600;
+        }
+
+        .form-input {
+            width: 100%;
+            padding: 15px 20px;
+            border: none;
+            border-radius: 12px;
+            background: rgba(255, 255, 255, 0.08);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            color: white;
+            font-size: 1rem;
+            transition: all 0.3s ease;
+        }
+
+        .form-input:focus {
+            outline: none;
+            border-color: #00ff88;
+            box-shadow: 0 0 0 3px rgba(0, 255, 136, 0.1);
+        }
+
+        .login-btn {
+            width: 100%;
+            padding: 16px;
+            background: linear-gradient(135deg, #00ff88, #00cc66);
+            color: #1a2a6c;
+            border: none;
+            border-radius: 12px;
+            font-size: 1.1rem;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            margin-top: 10px;
+        }
+
+        .login-btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 8px 25px rgba(0, 255, 136, 0.3);
+        }
+
+        .login-btn:disabled {
+            background: rgba(255, 255, 255, 0.1);
+            color: rgba(255, 255, 255, 0.5);
+            cursor: not-allowed;
+            transform: none;
+        }
+
+        .demo-credentials {
+            background: rgba(0, 204, 255, 0.1);
+            padding: 15px;
+            border-radius: 10px;
+            border-left: 4px solid #00ccff;
+            margin: 20px 0;
+            font-size: 0.9rem;
+        }
+
+        .demo-credentials h4 {
+            color: #00ccff;
+            margin-bottom: 8px;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .security-info {
+            padding: 40px;
+            background: rgba(0, 0, 0, 0.2);
+        }
+
+        .security-status {
+            background: rgba(255, 255, 255, 0.05);
+            padding: 25px;
+            border-radius: 15px;
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            margin-bottom: 30px;
+        }
+
+        .status-indicator {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            margin-bottom: 15px;
+        }
+
+        .status-dot {
+            width: 12px;
+            height: 12px;
+            border-radius: 50%;
+            background: #00ff88;
+        }
+
+        .attempts-warning {
+            background: rgba(255, 170, 0, 0.1);
+            padding: 15px;
+            border-radius: 10px;
+            border-left: 4px solid #ffaa00;
+            margin: 20px 0;
+            display: none;
+        }
+
+        .attempts-critical {
+            background: rgba(255, 0, 0, 0.1);
+            padding: 15px;
+            border-radius: 10px;
+            border-left: 4px solid #ff4444;
+            margin: 20px 0;
+            display: none;
+        }
+
+        .message {
+            padding: 15px;
+            border-radius: 10px;
+            margin: 15px 0;
+            text-align: center;
+            display: none;
+        }
+
+        .message.success {
+            background: rgba(0, 255, 136, 0.1);
+            border: 1px solid rgba(0, 255, 136, 0.3);
+            color: #00ff88;
+        }
+
+        .message.error {
+            background: rgba(255, 0, 0, 0.1);
+            border: 1px solid rgba(255, 0, 0, 0.3);
+            color: #ff4444;
+        }
+
+        .bank-features {
+            margin-top: 30px;
+        }
+
+        .feature-item {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            margin-bottom: 15px;
+            opacity: 0.8;
+        }
+
+        .monitor-link {
+            display: block;
+            text-align: center;
+            margin-top: 30px;
+            padding: 15px;
+            background: rgba(0, 204, 255, 0.1);
+            border: 1px solid rgba(0, 204, 255, 0.2);
+            border-radius: 10px;
+            color: #00ccff;
+            text-decoration: none;
+            transition: all 0.3s ease;
+        }
+
+        .monitor-link:hover {
+            background: rgba(0, 204, 255, 0.2);
+            transform: translateY(-2px);
+        }
+
+        .shake {
+            animation: shake 0.5s ease-in-out;
+        }
+
+        @keyframes shake {
+            0%, 100% { transform: translateX(0); }
+            25% { transform: translateX(-10px); }
+            75% { transform: translateX(10px); }
+        }
+
+        .lockout {
+            animation: lockout 2s ease-in-out;
+        }
+
+        @keyframes lockout {
+            0%, 100% { background: rgba(255, 255, 255, 0.05); }
+            50% { background: rgba(255, 0, 0, 0.2); }
+        }
+
+        .admin-panel {
+            margin-top: 20px;
+            padding: 15px;
+            background: rgba(0, 255, 136, 0.1);
+            border-radius: 10px;
+            border: 1px solid rgba(0, 255, 136, 0.2);
+        }
+
+        .admin-panel h4 {
+            color: #00ff88;
+            margin-bottom: 10px;
+        }
+
+        .security-features {
+            background: rgba(255, 170, 0, 0.1);
+            padding: 15px;
+            border-radius: 10px;
+            border-left: 4px solid #ffaa00;
+            margin: 20px 0;
+        }
+
+        .security-features h4 {
+            color: #ffaa00;
+            margin-bottom: 8px;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+    </style>
+</head>
+<body>
+    <div class="bank-container">
+        <div class="bank-header">
+            <h1><i class="fas fa-university"></i> Global Trust Bank</h1>
+            <p>Secure Online Banking Portal</p>
+        </div>
+
+        <div class="bank-content">
+            <!-- Login Section -->
+            <div class="login-section">
+                <h2 style="color: #00ff88; margin-bottom: 30px;">Secure Login</h2>
+                
+                <div class="login-form">
+                    <div class="form-group">
+                        <label for="username"><i class="fas fa-user"></i> Username</label>
+                        <input type="text" id="username" class="form-input" placeholder="Enter your username" value="admin">
+                    </div>
+
+                    <div class="form-group">
+                        <label for="password"><i class="fas fa-lock"></i> Password</label>
+                        <input type="password" id="password" class="form-input" placeholder="Enter your password" value="secure123">
+                    </div>
+
+                    <button class="login-btn" onclick="attemptLogin()">
+                        <i class="fas fa-sign-in-alt"></i> Secure Login
+                    </button>
+
+                    <!-- Demo Credentials -->
+                    <div class="demo-credentials">
+                        <h4><i class="fas fa-key"></i> Demo Credentials</h4>
+                        <p><strong>Real Login:</strong> admin / secure123</p>
+                        <p><strong>Wrong attempts:</strong> Try any other combination</p>
+                    </div>
+
+                    <!-- Security Features -->
+                    <div class="security-features">
+                        <h4><i class="fas fa-shield-alt"></i> Active Security</h4>
+                        <p>• 5 attempts per 15 minutes</p>
+                        <p>• Automatic lockout system</p>
+                        <p>• IP-based tracking</p>
+                    </div>
+
+                    <!-- Messages -->
+                    <div class="message success" id="successMessage">
+                        <i class="fas fa-check-circle"></i> Login successful! Redirecting...
+                    </div>
+
+                    <div class="message error" id="errorMessage">
+                        <i class="fas fa-times-circle"></i> Invalid credentials. Please try again.
+                    </div>
+
+                    <!-- Attempt Warnings -->
+                    <div class="attempts-warning" id="warningMessage">
+                        <i class="fas fa-exclamation-triangle"></i> 
+                        <strong>Security Warning:</strong> Multiple failed attempts detected.
+                    </div>
+
+                    <div class="attempts-critical" id="criticalMessage">
+                        <i class="fas fa-radiation"></i> 
+                        <strong>CRITICAL:</strong> Account temporarily locked. Too many failed attempts.
+                    </div>
+                </div>
+
+                <!-- Admin Panel for Demo -->
+                <div class="admin-panel">
+                    <h4><i class="fas fa-user-shield"></i> Demo Controls</h4>
+                    <p>For demonstration: Use wrong passwords to trigger security system</p>
+                    <button onclick="simulateAttack()" style="margin-top: 10px; padding: 8px 15px; background: #ffaa00; color: white; border: none; border-radius: 5px; cursor: pointer;">
+                        <i class="fas fa-bolt"></i> Simulate Attack
+                    </button>
+                </div>
+            </div>
+
+            <!-- Security Info Section -->
+            <div class="security-info">
+                <div class="security-status">
+                    <div class="status-indicator">
+                        <div class="status-dot" id="statusDot"></div>
+                        <span id="statusText">Security Status: Active</span>
+                    </div>
+                    <p>Multi-factor authentication and threat detection enabled</p>
+                    <p style="margin-top: 10px; font-size: 0.9em; opacity: 0.8;">
+                        <i class="fas fa-info-circle"></i> <span id="securityStats">No recent attempts</span>
+                    </p>
+                </div>
+
+                <div class="bank-features">
+                    <h3 style="color: #00ccff; margin-bottom: 20px;">Banking Services</h3>
+                    
+                    <div class="feature-item">
+                        <i class="fas fa-money-bill-wave" style="color: #00ff88;"></i>
+                        <span>Account Balances & Transfers</span>
+                    </div>
+                    <div class="feature-item">
+                        <i class="fas fa-chart-line" style="color: #00ccff;"></i>
+                        <span>Investment Portfolio</span>
+                    </div>
+                    <div class="feature-item">
+                        <i class="fas fa-credit-card" style="color: #ffaa00;"></i>
+                        <span>Card Management</span>
+                    </div>
+                    <div class="feature-item">
+                        <i class="fas fa-shield-alt" style="color: #9b59b6;"></i>
+                        <span>Security Settings</span>
+                    </div>
+                </div>
+
+                <a href="security-center.html" class="monitor-link">
+                    <i class="fas fa-tv"></i> View Security Monitoring Center
+                </a>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // REAL LOGIN CREDENTIALS
+        const validCredentials = {
+            username: "admin",
+            password: "secure123"
+        };
+
+        let loginAttempts = 0;
+        let isLocked = false;
+        let failedAttempts = [];
+
+        // SECURITY ALGORITHMS
+        class RateLimiter {
+            constructor(maxAttempts, timeWindowMs) {
+                this.attempts = new Map();
+                this.maxAttempts = maxAttempts;
+                this.timeWindowMs = timeWindowMs;
+            }
+
+            checkRate(ip) {
+                const now = Date.now();
+                let userAttempts = this.attempts.get(ip) || { count: 0, firstAttempt: now, lastAttempt: now };
+                
+                if (now - userAttempts.firstAttempt > this.timeWindowMs) {
+                    userAttempts = { count: 0, firstAttempt: now, lastAttempt: now };
+                }
+
+                userAttempts.count++;
+                userAttempts.lastAttempt = now;
+                this.attempts.set(ip, userAttempts);
+
+                return userAttempts.count <= this.maxAttempts;
+            }
+
+            getAttempts(ip) {
+                return this.attempts.get(ip) || { count: 0, firstAttempt: 0, lastAttempt: 0 };
+            }
+
+            resetAttempts(ip) {
+                this.attempts.delete(ip);
+            }
+        }
+
+        class ExponentialBackoff {
+            constructor() {
+                this.lockouts = new Map();
+            }
+
+            checkLockout(ip) {
+                const now = Date.now();
+                const lockout = this.lockouts.get(ip);
+                
+                if (!lockout) return { isLocked: false, timeLeft: 0 };
+                if (now < lockout.lockUntil) {
+                    return { 
+                        isLocked: true, 
+                        timeLeft: Math.ceil((lockout.lockUntil - now) / 1000) 
+                    };
+                }
+                
+                return { isLocked: false, timeLeft: 0 };
+            }
+
+            recordFailure(ip) {
+                const now = Date.now();
+                let lockout = this.lockouts.get(ip) || { attemptCount: 0, lockUntil: 0 };
+                
+                lockout.attemptCount++;
+                const lockTimes = [1, 5, 15, 60, 240];
+                const lockIndex = Math.min(lockout.attemptCount - 1, lockTimes.length - 1);
+                const lockDuration = lockTimes[lockIndex] * 60 * 1000;
+                
+                lockout.lockUntil = now + lockDuration;
+                this.lockouts.set(ip, lockout);
+                
+                return lockDuration;
+            }
+
+            reset(ip) {
+                this.lockouts.delete(ip);
+            }
+        }
+
+        const rateLimiter = new RateLimiter(5, 15 * 60 * 1000);
+        const backoffManager = new ExponentialBackoff();
+
+        function getClientIP() {
+            return `192.168.${Math.floor(Math.random() * 255)}.${Math.floor(Math.random() * 255)}`;
+        }
+
+        function attemptLogin() {
+            const clientIP = getClientIP();
+            
+            const lockoutStatus = backoffManager.checkLockout(clientIP);
+            if (lockoutStatus.isLocked) {
+                showLockoutMessage(lockoutStatus.timeLeft);
+                return;
+            }
+
+            if (!rateLimiter.checkRate(clientIP)) {
+                showRateLimitMessage();
+                return;
+            }
+
+            if (isLocked) {
+                showCriticalMessage();
+                return;
+            }
+
+            const username = document.getElementById('username').value;
+            const password = document.getElementById('password').value;
+
+            if (username === validCredentials.username && password === validCredentials.password) {
+                handleSuccessfulLogin(clientIP);
+            } else {
+                handleFailedLogin(clientIP);
+            }
+        }
+
+        function handleSuccessfulLogin(clientIP) {
+            rateLimiter.resetAttempts(clientIP);
+            
+            document.getElementById('successMessage').style.display = 'block';
+            document.getElementById('errorMessage').style.display = 'none';
+            document.getElementById('warningMessage').style.display = 'none';
+            document.getElementById('criticalMessage').style.display = 'none';
+            
+            loginAttempts = 0;
+            updateSecurityStatus();
+            
+            setTimeout(() => {
+                alert('Welcome to your banking dashboard!');
+            }, 2000);
+        }
+
+        function handleFailedLogin(clientIP) {
+            loginAttempts++;
+            
+            const lockDuration = backoffManager.recordFailure(clientIP);
+            const attempts = rateLimiter.getAttempts(clientIP).count;
+
+            failedAttempts.push({
+                time: new Date().toLocaleTimeString(),
+                username: document.getElementById('username').value,
+                ip: clientIP
+            });
+
+            sendBreachAlert(clientIP, attempts);
+
+            document.getElementById('errorMessage').style.display = 'block';
+            document.getElementById('successMessage').style.display = 'none';
+            
+            document.getElementById('errorMessage').innerHTML = 
+                `<i class="fas fa-times-circle"></i> Invalid credentials. ` +
+                `Attempt ${attempts} of 5.`;
+
+            document.querySelector('.login-form').classList.add('shake');
+            setTimeout(() => {
+                document.querySelector('.login-form').classList.remove('shake');
+            }, 500);
+
+            updateSecurityStatus();
+        }
+
+        function updateSecurityStatus() {
+            const statusDot = document.getElementById('statusDot');
+            const statusText = document.getElementById('statusText');
+            const warningMessage = document.getElementById('warningMessage');
+            const criticalMessage = document.getElementById('criticalMessage');
+            const securityStats = document.getElementById('securityStats');
+
+            const clientIP = getClientIP();
+            const attempts = rateLimiter.getAttempts(clientIP);
+            const lockoutStatus = backoffManager.checkLockout(clientIP);
+
+            if (lockoutStatus.isLocked) {
+                statusDot.style.background = '#ff4444';
+                statusText.textContent = 'Security Status: LOCKED';
+                criticalMessage.style.display = 'block';
+                warningMessage.style.display = 'none';
+                securityStats.textContent = `IP locked for ${lockoutStatus.timeLeft}s`;
+                
+                document.querySelector('.login-section').classList.add('lockout');
+                
+            } else if (attempts.count > 0) {
+                statusDot.style.background = '#ffaa00';
+                statusText.textContent = `Security Status: Monitoring (${attempts.count}/5 attempts)`;
+                warningMessage.style.display = 'block';
+                criticalMessage.style.display = 'none';
+                securityStats.textContent = `${attempts.count} failed attempts`;
+            } else {
+                statusDot.style.background = '#00ff88';
+                statusText.textContent = 'Security Status: Active';
+                warningMessage.style.display = 'none';
+                criticalMessage.style.display = 'none';
+                securityStats.textContent = 'No recent attempts';
+            }
+        }
+
+        function showCriticalMessage() {
+            document.getElementById('criticalMessage').style.display = 'block';
+            document.getElementById('errorMessage').style.display = 'none';
+            document.getElementById('warningMessage').style.display = 'none';
+        }
+
+        function showLockoutMessage(timeLeft) {
+            const minutes = Math.floor(timeLeft / 60);
+            const seconds = timeLeft % 60;
+            
+            document.getElementById('errorMessage').innerHTML = 
+                `<i class="fas fa-lock"></i> Account temporarily locked. ` +
+                `Please try again in ${minutes}m ${seconds}s.`;
+            document.getElementById('errorMessage').style.display = 'block';
+            document.getElementById('successMessage').style.display = 'none';
+        }
+
+        function showRateLimitMessage() {
+            document.getElementById('errorMessage').innerHTML = 
+                `<i class="fas fa-hourglass-half"></i> Too many attempts. ` +
+                `Please wait 15 minutes before trying again.`;
+            document.getElementById('errorMessage').style.display = 'block';
+            document.getElementById('successMessage').style.display = 'none';
+        }
+
+        function generateRandomIP() {
+            return `192.168.${Math.floor(Math.random() * 255)}.${Math.floor(Math.random() * 255)}`;
+        }
+
+        function sendBreachAlert(clientIP, attemptCount) {
+            const breachData = {
+                timestamp: new Date().toISOString(),
+                attempts: attemptCount,
+                username: document.getElementById('username').value,
+                ip: clientIP,
+                type: 'login_breach_attempt'
+            };
+
+            const breaches = JSON.parse(localStorage.getItem('securityBreaches') || '[]');
+            breaches.push(breachData);
+            localStorage.setItem('securityBreaches', JSON.stringify(breaches));
+        }
+
+        function simulateAttack() {
+            document.getElementById('username').value = 'hacker';
+            document.getElementById('password').value = 'wrongpass';
+            attemptLogin();
+        }
+
+        document.addEventListener('keypress', (e) => {
+            if (e.key === 'Enter') {
+                attemptLogin();
+            }
+        });
+
+        // Initialize
+        updateSecurityStatus();
+        document.getElementById('username').value = validCredentials.username;
+        document.getElementById('password').value = validCredentials.password;
+    </script>
+</body>
+</html>

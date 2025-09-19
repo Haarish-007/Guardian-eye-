@@ -1,0 +1,371 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Guardian Eye - Security Dashboard</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+
+        body {
+            background: linear-gradient(135deg, #0f2027, #203a43, #2c5364);
+            min-height: 100vh;
+            color: white;
+        }
+
+        .header {
+            background: rgba(255, 255, 255, 0.05);
+            backdrop-filter: blur(20px);
+            padding: 1.5rem 2rem;
+            border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+            text-align: center;
+        }
+
+        .header h1 {
+            font-size: 2.5rem;
+            background: linear-gradient(45deg, #00ff88, #00ccff);
+            background-clip: text;
+            -webkit-text-fill-color: transparent;
+            margin-bottom: 10px;
+        }
+
+        .header p {
+            opacity: 0.8;
+            font-size: 1.1rem;
+        }
+
+        .container {
+            max-width: 1200px;
+            margin: 2rem auto;
+            padding: 0 20px;
+        }
+
+        .dashboard-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(350px, 1fr));
+            gap: 25px;
+            margin-bottom: 30px;
+        }
+
+        .card {
+            background: rgba(255, 255, 255, 0.05);
+            backdrop-filter: blur(15px);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            border-radius: 20px;
+            padding: 30px;
+            text-align: center;
+            transition: all 0.3s ease;
+            cursor: pointer;
+        }
+
+        .card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 15px 35px rgba(0, 0, 0, 0.3);
+            border-color: rgba(0, 255, 136, 0.3);
+        }
+
+        .card i {
+            font-size: 3.5rem;
+            margin-bottom: 20px;
+        }
+
+        .card-bank { background: linear-gradient(135deg, rgba(0, 255, 136, 0.1), rgba(0, 204, 255, 0.1)); }
+        .card-bank i { color: #00ff88; }
+
+        .card-security { background: linear-gradient(135deg, rgba(255, 0, 0, 0.1), rgba(255, 170, 0, 0.1)); }
+        .card-security i { color: #ff4444; }
+
+        .card-dashboard { background: linear-gradient(135deg, rgba(0, 204, 255, 0.1), rgba(155, 89, 182, 0.1)); }
+        .card-dashboard i { color: #00ccff; }
+
+        .card-portal { background: linear-gradient(135deg, rgba(255, 170, 0, 0.1), rgba(255, 0, 0, 0.1)); }
+        .card-portal i { color: #ffaa00; }
+
+        .card h2 {
+            font-size: 1.5rem;
+            margin-bottom: 15px;
+            color: #00ff88;
+        }
+
+        .card p {
+            opacity: 0.8;
+            line-height: 1.6;
+            margin-bottom: 20px;
+        }
+
+        .btn {
+            padding: 12px 25px;
+            background: linear-gradient(135deg, #00ccff, #007bff);
+            color: white;
+            border: none;
+            border-radius: 10px;
+            cursor: pointer;
+            font-weight: 600;
+            transition: all 0.3s ease;
+            text-decoration: none;
+            display: inline-block;
+        }
+
+        .btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 8px 20px rgba(0, 204, 255, 0.3);
+        }
+
+        .stats {
+            background: rgba(255, 255, 255, 0.03);
+            backdrop-filter: blur(15px);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            border-radius: 20px;
+            padding: 25px;
+            margin-top: 30px;
+        }
+
+        .stats h2 {
+            text-align: center;
+            margin-bottom: 20px;
+            color: #00ff88;
+        }
+
+        .stats-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 20px;
+        }
+
+        .stat-item {
+            text-align: center;
+            padding: 20px;
+            background: rgba(255, 255, 255, 0.05);
+            border-radius: 15px;
+        }
+
+        .stat-number {
+            font-size: 2.2rem;
+            font-weight: bold;
+            color: #00ff88;
+            margin: 10px 0;
+        }
+
+        .instructions {
+            background: rgba(255, 255, 255, 0.03);
+            backdrop-filter: blur(15px);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            border-radius: 20px;
+            padding: 30px;
+            margin-top: 30px;
+        }
+
+        .instructions h2 {
+            color: #00ff88;
+            margin-bottom: 20px;
+            text-align: center;
+        }
+
+        .instruction-item {
+            margin: 15px 0;
+            padding: 15px;
+            background: rgba(255, 255, 255, 0.05);
+            border-radius: 10px;
+            display: flex;
+            align-items: center;
+            gap: 15px;
+        }
+
+        .instruction-item i {
+            color: #00ccff;
+            font-size: 1.5rem;
+        }
+
+        .footer {
+            text-align: center;
+            margin-top: 50px;
+            padding: 20px;
+            opacity: 0.7;
+        }
+
+        @media (max-width: 768px) {
+            .dashboard-grid {
+                grid-template-columns: 1fr;
+            }
+            
+            .stats-grid {
+                grid-template-columns: 1fr 1fr;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="header">
+        <h1><i class="fas fa-shield-alt"></i> Guardian Eye Security System</h1>
+        <p>Advanced Threat Detection & Banking Security Platform</p>
+    </div>
+
+    <div class="container">
+        <div class="dashboard-grid">
+            <!-- Bank Portal Card -->
+            <div class="card card-bank" onclick="navigateTo('bank-portal.html')">
+                <i class="fas fa-university"></i>
+                <h2>Banking Portal</h2>
+                <p>Secure customer banking interface with login system and threat detection. Simulates real bank portal with DFA protection.</p>
+                <a href="bank-portal.html" class="btn">
+                    <i class="fas fa-sign-in-alt"></i> Access Bank Portal
+                </a>
+            </div>
+
+            <!-- Security Center Card -->
+            <div class="card card-security" onclick="navigateTo('security-center.html')">
+                <i class="fas fa-tv"></i>
+                <h2>Security Operations Center</h2>
+                <p>Real-time threat monitoring with live alerts, audio alarms, and breach detection. View all security events in real-time.</p>
+                <a href="security-center.html" class="btn">
+                    <i class="fas fa-desktop"></i> Monitor Threats
+                </a>
+            </div>
+
+            <!-- Threat Dashboard Card -->
+            <div class="card card-dashboard" onclick="navigateTo('dashboard.html')">
+                <i class="fas fa-chart-line"></i>
+                <h2>Threat Dashboard</h2>
+                <p>Advanced analytics and visualization of security threats. View patterns, statistics, and historical data.</p>
+                <a href="dashboard.html" class="btn">
+                    <i class="fas fa-analytics"></i> View Analytics
+                </a>
+            </div>
+
+            <!-- Secure Portal Card -->
+            <div class="card card-portal" onclick="navigateTo('secure-portal.html')">
+                <i class="fas fa-vault"></i>
+                <h2>Secure Data Portal</h2>
+                <p>Protected data access point with intrusion detection. Tests the DFA security system with simulated attacks.</p>
+                <a href="secure-portal.html" class="btn">
+                    <i class="fas fa-lock"></i> Test Security
+                </a>
+            </div>
+        </div>
+
+        <!-- Statistics Section -->
+        <div class="stats">
+            <h2><i class="fas fa-chart-bar"></i> System Overview</h2>
+            <div class="stats-grid">
+                <div class="stat-item">
+                    <i class="fas fa-shield-alt" style="font-size: 2rem; color: #00ff88;"></i>
+                    <div class="stat-number">4</div>
+                    <div>Security Modules</div>
+                </div>
+                <div class="stat-item">
+                    <i class="fas fa-bolt" style="font-size: 2rem; color: #00ccff;"></i>
+                    <div class="stat-number">100%</div>
+                    <div>Uptime</div>
+                </div>
+                <div class="stat-item">
+                    <i class="fas fa-clock" style="font-size: 2rem; color: #ffaa00;"></i>
+                    <div class="stat-number">24/7</div>
+                    <div>Monitoring</div>
+                </div>
+                <div class="stat-item">
+                    <i class="fas fa-check-circle" style="font-size: 2rem; color: #00ff88;"></i>
+                    <div class="stat-number">Active</div>
+                    <div>Status</div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Instructions Section -->
+        <div class="instructions">
+            <h2><i class="fas fa-info-circle"></i> How to Test the System</h2>
+            
+            <div class="instruction-item">
+                <i class="fas fa-1"></i>
+                <div>
+                    <strong>Bank Portal Testing:</strong> Go to Banking Portal and try incorrect login 3 times to trigger security lockout
+                </div>
+            </div>
+
+            <div class="instruction-item">
+                <i class="fas fa-2"></i>
+                <div>
+                    <strong>Security Monitoring:</strong> Check Security Center to see real-time alerts and breach attempts
+                </div>
+            </div>
+
+            <div class="instruction-item">
+                <i class="fas fa-3"></i>
+                <div>
+                    <strong>Threat Simulation:</strong> Use Secure Portal and click "Test Threat Detection" multiple times to trigger alarms
+                </div>
+            </div>
+
+            <div class="instruction-item">
+                <i class="fas fa-4"></i>
+                <div>
+                    <strong>Audio Alarms:</strong> Security Center includes sound alerts - ensure your volume is on
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="footer">
+        <p>Guardian Eye Security System | DFA Threat Detection | © 2024</p>
+        <p>Advanced Banking Security Platform</p>
+    </div>
+
+    <script>
+        function navigateTo(url) {
+            window.location.href = url;
+        }
+
+        // Add some interactive effects
+        document.addEventListener('DOMContentLoaded', function() {
+            const cards = document.querySelectorAll('.card');
+            cards.forEach((card, index) => {
+                card.style.animationDelay = `${index * 0.1}s`;
+                card.style.animation = 'fadeInUp 0.6s ease-out';
+            });
+        });
+
+        // Add CSS animation
+        const style = document.createElement('style');
+        style.textContent = `
+            @keyframes fadeInUp {
+                from {
+                    opacity: 0;
+                    transform: translateY(30px);
+                }
+                to {
+                    opacity: 1;
+                    transform: translateY(0);
+                }
+            }
+            
+            .card {
+                animation-fill-mode: both;
+            }
+        `;
+        document.head.appendChild(style);
+
+        // Keyboard navigation
+        document.addEventListener('keydown', function(e) {
+            switch(e.key) {
+                case '1':
+                    navigateTo('bank-portal.html');
+                    break;
+                case '2':
+                    navigateTo('security-center.html');
+                    break;
+                case '3':
+                    navigateTo('dashboard.html');
+                    break;
+                case '4':
+                    navigateTo('secure-portal.html');
+                    break;
+            }
+        });
+    </script>
+</body>
+</html>

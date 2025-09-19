@@ -1,0 +1,667 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>SecureBank Guardian - Advanced Threat Dashboard</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+
+        body {
+            background: linear-gradient(135deg, #0f2027, #203a43, #2c5364);
+            min-height: 100vh;
+            color: white;
+        }
+
+        .header {
+            background: rgba(255, 255, 255, 0.05);
+            backdrop-filter: blur(15px);
+            padding: 1.5rem 2rem;
+            border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .bank-info {
+            display: flex;
+            align-items: center;
+            gap: 15px;
+        }
+
+        .bank-info i {
+            font-size: 2rem;
+            color: #00ff88;
+        }
+
+        .bank-info h1 {
+            font-size: 1.5rem;
+            font-weight: 600;
+        }
+
+        .user-info {
+            display: flex;
+            align-items: center;
+            gap: 15px;
+        }
+
+        .user-badge {
+            background: rgba(0, 255, 136, 0.2);
+            padding: 8px 15px;
+            border-radius: 20px;
+            font-size: 0.9rem;
+        }
+
+        .logout-btn {
+            background: rgba(255, 0, 0, 0.2);
+            color: #ff4444;
+            border: 1px solid rgba(255, 0, 0, 0.3);
+            padding: 8px 20px;
+            border-radius: 8px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+        }
+
+        .logout-btn:hover {
+            background: rgba(255, 0, 0, 0.3);
+        }
+
+        .dashboard {
+            padding: 2rem;
+            max-width: 1400px;
+            margin: 0 auto;
+        }
+
+        .stats-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 15px;
+            margin-bottom: 25px;
+        }
+
+        .stat-card {
+            background: rgba(255, 255, 255, 0.05);
+            backdrop-filter: blur(10px);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            border-radius: 15px;
+            padding: 20px;
+            text-align: center;
+            transition: all 0.3s ease;
+        }
+
+        .stat-card:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 8px 20px rgba(0, 0, 0, 0.3);
+        }
+
+        .stat-card i {
+            font-size: 2rem;
+            margin-bottom: 12px;
+        }
+
+        .stat-card.requests i { color: #00ccff; }
+        .stat-card.threats i { color: #ff4444; }
+        .stat-card.blocked i { color: #ffaa00; }
+        .stat-card.secure i { color: #00ff88; }
+        .stat-card.location i { color: #9b59b6; }
+        .stat-card.users i { color: #3498db; }
+
+        .stat-number {
+            font-size: 1.8rem;
+            font-weight: bold;
+            margin: 8px 0;
+        }
+
+        .stat-label {
+            color: rgba(255, 255, 255, 0.7);
+            font-size: 0.85rem;
+        }
+
+        .main-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 25px;
+            margin-bottom: 25px;
+        }
+
+        .chart-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 25px;
+        }
+
+        .panel {
+            background: rgba(255, 255, 255, 0.05);
+            backdrop-filter: blur(10px);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            border-radius: 15px;
+            padding: 20px;
+        }
+
+        .panel h2 {
+            margin-bottom: 15px;
+            color: #00ff88;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            font-size: 1.2rem;
+        }
+
+        .control-group {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 15px;
+            margin-bottom: 20px;
+        }
+
+        .test-btn {
+            background: linear-gradient(135deg, #00ccff, #007bff);
+            color: white;
+            border: none;
+            padding: 12px 20px;
+            border-radius: 8px;
+            cursor: pointer;
+            font-weight: 600;
+            transition: all 0.3s ease;
+            margin-bottom: 15px;
+            width: 100%;
+        }
+
+        .test-btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 5px 15px rgba(0, 204, 255, 0.4);
+        }
+
+        .btn-danger {
+            background: linear-gradient(135deg, #ff4444, #cc0000);
+        }
+
+        .btn-warning {
+            background: linear-gradient(135deg, #ffaa00, #ff7700);
+        }
+
+        .user-select {
+            width: 100%;
+            padding: 10px;
+            border-radius: 8px;
+            background: rgba(255, 255, 255, 0.1);
+            border: 1px solid rgba(255, 255, 255, 0.2);
+            color: white;
+            margin-bottom: 15px;
+        }
+
+        .response-container {
+            background: rgba(0, 0, 0, 0.3);
+            border-radius: 10px;
+            padding: 15px;
+            margin-top: 15px;
+            min-height: 120px;
+            border-left: 4px solid #00ccff;
+        }
+
+        .response-container.violation {
+            border-left-color: #ff4444;
+            background: rgba(255, 0, 0, 0.1);
+        }
+
+        .state-indicator {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            margin: 15px 0;
+        }
+
+        .state-dot {
+            width: 15px;
+            height: 15px;
+            border-radius: 50%;
+            background: #00ff88;
+        }
+
+        .state-dot.s0 { background: #00ff88; }
+        .state-dot.s1 { background: #ffaa00; }
+        .state-dot.s2 { background: #ff5500; }
+        .state-dot.s3 { background: #ff4444; }
+
+        .threat-log {
+            max-height: 200px;
+            overflow-y: auto;
+            font-size: 0.8rem;
+        }
+
+        .log-entry {
+            padding: 8px;
+            border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .log-entry.threat {
+            color: #ff4444;
+            background: rgba(255, 0, 0, 0.05);
+        }
+
+        .log-time {
+            color: rgba(255, 255, 255, 0.6);
+            font-size: 0.7rem;
+        }
+
+        .chart-container {
+            position: relative;
+            height: 200px;
+            width: 100%;
+        }
+
+        .notification-toast {
+            position: fixed;
+            top: 20px;
+            right: 20px;
+            background: rgba(255, 0, 0, 0.9);
+            color: white;
+            padding: 15px 20px;
+            border-radius: 10px;
+            box-shadow: 0 5px 15px rgba(255, 0, 0, 0.3);
+            z-index: 1000;
+            animation: slideIn 0.3s ease;
+        }
+
+        @keyframes slideIn {
+            from { transform: translateX(100px); opacity: 0; }
+            to { transform: translateX(0); opacity: 1; }
+        }
+
+        .loading {
+            display: inline-block;
+            width: 16px;
+            height: 16px;
+            border: 2px solid rgba(255,255,255,.3);
+            border-radius: 50%;
+            border-top-color: #00ff88;
+            animation: spin 1s ease-in-out infinite;
+        }
+
+        @keyframes spin {
+            to { transform: rotate(360deg); }
+        }
+
+        @media (max-width: 1024px) {
+            .main-grid, .chart-grid {
+                grid-template-columns: 1fr;
+            }
+            
+            .control-group {
+                grid-template-columns: 1fr;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="header">
+        <div class="bank-info">
+            <i class="fas fa-shield-alt"></i>
+            <h1>SecureBank Advanced Threat Dashboard</h1>
+        </div>
+        <div class="user-info">
+            <span class="user-badge"><i class="fas fa-user-shield"></i> bankadmin</span>
+            <button class="logout-btn" onclick="logout()"><i class="fas fa-sign-out-alt"></i> Logout</button>
+        </div>
+    </div>
+
+    <div class="dashboard">
+        <!-- Enhanced Statistics Grid -->
+        <div class="stats-grid">
+            <div class="stat-card requests">
+                <i class="fas fa-exchange-alt"></i>
+                <div class="stat-number" id="totalRequests">0</div>
+                <div class="stat-label">Total Requests</div>
+            </div>
+            <div class="stat-card threats">
+                <i class="fas fa-radiation"></i>
+                <div class="stat-number" id="totalThreats">0</div>
+                <div class="stat-label">Threats Detected</div>
+            </div>
+            <div class="stat-card blocked">
+                <i class="fas fa-ban"></i>
+                <div class="stat-number" id="totalBlocked">0</div>
+                <div class="stat-label">Requests Blocked</div>
+            </div>
+            <div class="stat-card location">
+                <i class="fas fa-globe"></i>
+                <div class="stat-number" id="totalLocations">1</div>
+                <div class="stat-label">Locations Tracked</div>
+            </div>
+            <div class="stat-card users">
+                <i class="fas fa-users"></i>
+                <div class="stat-number" id="totalUsers">3</div>
+                <div class="stat-label">Active Users</div>
+            </div>
+            <div class="stat-card secure">
+                <i class="fas fa-lock"></i>
+                <div class="stat-number">100%</div>
+                <div class="stat-label">System Secure</div>
+            </div>
+        </div>
+
+        <div class="main-grid">
+            <!-- Left Panel - Controls -->
+            <div class="panel">
+                <h2><i class="fas fa-bolt"></i> Threat Simulation Center</h2>
+                
+                <select class="user-select" id="userSelect">
+                    <option value="user-ny">🇺🇸 User (New York)</option>
+                    <option value="user-lon">🇬🇧 User (London)</option>
+                    <option value="user-tokyo">🇯🇵 User (Tokyo)</option>
+                    <option value="attacker-1">🧨 Attack Bot #1</option>
+                    <option value="attacker-2">⚠️ Suspicious User</option>
+                </select>
+
+                <select class="user-select" id="requestType">
+                    <option value="GET">GET Request (Normal)</option>
+                    <option value="GET-FAST">GET Request (Rapid)</option>
+                    <option value="POST">POST Request (Safe)</option>
+                    <option value="MALICIOUS">Malicious Request</option>
+                </select>
+
+                <div class="control-group">
+                    <button class="test-btn" onclick="simulateSingleRequest()">
+                        <i class="fas fa-paper-plane"></i> Send Single Request
+                    </button>
+                    <button class="test-btn btn-warning" onclick="simulateAttack()">
+                        <i class="fas fa-bomb"></i> Simulate Attack
+                    </button>
+                </div>
+
+                <button class="test-btn btn-danger" onclick="resetSystem()">
+                    <i class="fas fa-sync-alt"></i> Reset All States
+                </button>
+
+                <div class="state-indicator">
+                    <div class="state-dot s0" id="stateDot"></div>
+                    <span id="stateText">Current State: S0 (Secure)</span>
+                </div>
+
+                <div class="response-container" id="apiResponse">
+                    <p>Select a user and request type to begin simulation</p>
+                </div>
+            </div>
+
+            <!-- Right Panel - Activity Log -->
+            <div class="panel">
+                <h2><i class="fas fa-history"></i> Real-time Activity Monitor</h2>
+                <div class="threat-log" id="threatLog">
+                    <div class="log-entry">
+                        <span><i class="fas fa-info-circle"></i> System initialized</span>
+                        <span class="log-time" id="currentTime"></span>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Charts Grid -->
+        <div class="chart-grid">
+            <div class="panel">
+                <h2><i class="fas fa-chart-line"></i> Threat Frequency</h2>
+                <div class="chart-container">
+                    <canvas id="threatChart"></canvas>
+                </div>
+            </div>
+            <div class="panel">
+                <h2><i class="fas fa-map-marker-alt"></i> Attack Locations</h2>
+                <div class="chart-container">
+                    <canvas id="locationChart"></canvas>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // Initialize variables
+        let requestCount = 0;
+        let threatCount = 0;
+        let blockedCount = 0;
+        let userStates = {};
+        let threatTimeline = [];
+        let locationData = {};
+        let charts = {};
+
+        // Initialize the system
+        function initSystem() {
+            updateClock();
+            setInterval(updateClock, 1000);
+            initCharts();
+            updateDashboard();
+            addLogEntry('Advanced threat detection system activated', false);
+        }
+
+        // Update real-time clock
+        function updateClock() {
+            document.getElementById('currentTime').textContent = new Date().toLocaleTimeString();
+        }
+
+        // Initialize charts
+        function initCharts() {
+            const threatCtx = document.getElementById('threatChart').getContext('2d');
+            const locationCtx = document.getElementById('locationChart').getContext('2d');
+
+            charts.threat = new Chart(threatCtx, {
+                type: 'line',
+                data: {
+                    labels: Array.from({length: 10}, (_, i) => i + 1),
+                    datasets: [{
+                        label: 'Threats per Minute',
+                        data: Array(10).fill(0),
+                        borderColor: '#ff4444',
+                        backgroundColor: 'rgba(255, 0, 0, 0.1)',
+                        tension: 0.4,
+                        fill: true
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    plugins: { legend: { display: false } },
+                    scales: {
+                        y: { beginAtZero: true, grid: { color: 'rgba(255,255,255,0.1)' } },
+                        x: { grid: { display: false } }
+                    }
+                }
+            });
+
+            charts.location = new Chart(locationCtx, {
+                type: 'doughnut',
+                data: {
+                    labels: ['North America', 'Europe', 'Asia', 'Other'],
+                    datasets: [{
+                        data: [65, 20, 10, 5],
+                        backgroundColor: ['#00ccff', '#9b59b6', '#ffaa00', '#34495e']
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    plugins: { legend: { position: 'bottom' } }
+                }
+            });
+        }
+
+        // Simulate DFA processing
+        function processRequest(userId, requestType) {
+            if (!userStates[userId]) {
+                userStates[userId] = { state: 'S0', count: 0, location: getLocationFromId(userId) };
+            }
+
+            const user = userStates[userId];
+            let message, violation, responseTime;
+
+            // Different behavior based on request type
+            if (requestType === 'GET-FAST' || requestType === 'MALICIOUS') {
+                // Rapid or malicious requests advance states faster
+                user.count += 2;
+            } else if (requestType === 'POST') {
+                // POST requests reset the state
+                user.count = 0;
+                user.state = 'S0';
+                message = `POST request reset state for ${userId}`;
+                violation = false;
+                responseTime = 50 + Math.random() * 100;
+            } else {
+                user.count += 1;
+            }
+
+            if (!message) {
+                if (user.count >= 3) {
+                    user.state = 'S3';
+                    message = `🚨 CRITICAL THREAT: Pattern detected from ${userId}`;
+                    violation = true;
+                    responseTime = 1000; // Slow response for threats
+                    threatCount++;
+                    blockedCount++;
+                    showNotification('THREAT DETECTED!', `User ${userId} blocked`);
+                } else if (user.count === 2) {
+                    user.state = 'S2';
+                    message = `⚠️ High alert: ${userId} showing suspicious pattern`;
+                    violation = false;
+                    responseTime = 300;
+                    showNotification('Suspicious Activity', `Monitoring ${userId}`);
+                } else if (user.count === 1) {
+                    user.state = 'S1';
+                    message = `↑ Increased activity from ${userId}`;
+                    violation = false;
+                    responseTime = 150;
+                } else {
+                    user.state = 'S0';
+                    message = `✓ Normal request from ${userId}`;
+                    violation = false;
+                    responseTime = 50 + Math.random() * 50;
+                }
+            }
+
+            requestCount++;
+            updateLocationData(user.location);
+
+            return {
+                message,
+                violation,
+                newState: user.state,
+                responseTime,
+                user: userId,
+                location: user.location
+            };
+        }
+
+        // Update dashboard statistics
+        function updateDashboard() {
+            document.getElementById('totalRequests').textContent = requestCount.toLocaleString();
+            document.getElementById('totalThreats').textContent = threatCount.toLocaleString();
+            document.getElementById('totalBlocked').textContent = blockedCount.toLocaleString();
+            document.getElementById('totalLocations').textContent = Object.keys(locationData).length;
+            document.getElementById('totalUsers').textContent = Object.keys(userStates).length;
+        }
+
+        // Add log entry
+        function addLogEntry(message, isThreat = false) {
+            const log = document.getElementById('threatLog');
+            const entry = document.createElement('div');
+            entry.className = isThreat ? 'log-entry threat' : 'log-entry';
+            entry.innerHTML = `
+                <span>${message}</span>
+                <span class="log-time">${new Date().toLocaleTimeString()}</span>
+            `;
+            log.prepend(entry);
+            if (log.children.length > 20) log.removeChild(log.lastChild);
+        }
+
+        // Show notification
+        function showNotification(title, message) {
+            const notification = document.createElement('div');
+            notification.className = 'notification-toast';
+            notification.innerHTML = `
+                <strong>${title}</strong><br>${message}
+            `;
+            document.body.appendChild(notification);
+            setTimeout(() => notification.remove(), 5000);
+        }
+        function simulateSingleRequest() {
+            const userId = document.getElementById('userSelect').value;
+            const requestType = document.getElementById('requestType').value;
+            const responseDiv = document.getElementById('apiResponse');
+
+            responseDiv.innerHTML = '<div class="loading"></div> Analyzing request...';
+
+            setTimeout(() => {
+                const result = processRequest(userId, requestType);
+                
+                responseDiv.innerHTML = `
+                    <div><strong>User:</strong> ${result.user}</div>
+                    <div><strong>Location:</strong> ${result.location}</div>
+                    <div><strong>Status:</strong> ${result.violation ? '🚨 429 BLOCKED' : '✅ 200 OK'}</div>
+                    <div><strong>Response:</strong> ${result.message}</div>
+                    <div><strong>Time:</strong> ${result.responseTime}ms</div>
+                `;
+
+                responseDiv.className = result.violation ? 'response-container violation' : 'response-container';
+                addLogEntry(result.message, result.violation);
+                updateDashboard();
+                updateCharts();
+
+            }, 500);
+        }
+        function simulateAttack() {
+            const attackers = ['attacker-1', 'attacker-2'];
+            const attackTypes = ['GET-FAST', 'MALICIOUS'];
+            
+            attackers.forEach((attacker, index) => {
+                setTimeout(() => {
+                    document.getElementById('userSelect').value = attacker;
+                    document.getElementById('requestType').value = attackTypes[index % 2];
+                    simulateSingleRequest();
+                }, index * 800);
+            });
+        }
+        function resetSystem() {
+            userStates = {};
+            requestCount = threatCount = blockedCount = 0;
+            document.getElementById('apiResponse').innerHTML = '<p>System reset. All states cleared.</p>';
+            document.getElementById('apiResponse').className = 'response-container';
+            addLogEntry('System reset - all user states cleared', false);
+            updateDashboard();
+            showNotification('System Reset', 'All threat data has been cleared');
+        }
+        function getLocationFromId(userId) {
+            const locations = {
+                'user-ny': 'New York, USA',
+                'user-lon': 'London, UK',
+                'user-tokyo': 'Tokyo, Japan',
+                'attacker-1': 'Unknown/Proxy',
+                'attacker-2': 'Suspicious Location'
+            };
+            return locations[userId] || 'Unknown';
+        }
+
+        function updateLocationData(location) {
+            locationData[location] = (locationData[location] || 0) + 1;
+        }
+
+        function updateCharts() {
+            const newData = charts.threat.data.datasets[0].data;
+            newData.push(Math.floor(Math.random() * 10));
+            if (newData.length > 10) newData.shift();
+            charts.threat.update();
+        }
+
+        function logout() {
+            localStorage.removeItem('isLoggedIn');
+            window.location.href = 'index.html';
+        }
+        window.onload = initSystem;
+    </script>
+</body>
+</html>
